@@ -1,0 +1,13 @@
+{
+  "name": "grimmory-shelf-sync",
+  "title": "Grimmory Shelf Sync",
+  "description": "Sync a Grimmory shelf to the reader: downloads its books and removes the ones taken off the shelf.",
+  "author": "0xNoNames",
+  "version": "1.0.0",
+  "mount": "settings",
+  "compatibility": {
+    "firmware_family": ["crosspoint"],
+    "plugin_api_min": 1
+  },
+  "files": ["manifest.json", "plugin.js", "README.md", "DETAILS.md"]
+}

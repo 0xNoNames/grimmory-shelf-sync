@@ -1,0 +1,52 @@
+# Push a tag <version> such as 1.0.0 (matching manifest.json, no leading v) to publish a release.
+# Plugin Hub picks up stable, non-draft, non-prerelease releases within three
+# hours and installs the payload files from the tagged commit. The zip is a
+# convenience for manual installs: it holds one grimmory-shelf-sync/ folder,
+# the name the folder must have on the SD card.
+name: Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test, and check the tag matches the manifest version
+        run: npm test
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+
+      - name: Build the manual-install zip
+        id: zip
+        run: |
+          set -eu
+          SRC=$(ls -d *.crosspoint-plugin)
+          NAME=$(node -p "require('./$SRC/manifest.json').name")
+          VERSION=$(node -p "require('./$SRC/manifest.json').version")
+          STAGE=$(mktemp -d)
+          mkdir "$STAGE/$NAME"
+          for f in $(node -p "require('./$SRC/manifest.json').files.join(' ')"); do
+            mkdir -p "$STAGE/$NAME/$(dirname "$f")"
+            cp "$SRC/$f" "$STAGE/$NAME/$f"
+          done
+          ZIP="$PWD/$NAME-$VERSION.zip"
+          (cd "$STAGE" && zip -qrX "$ZIP" "$NAME")
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.zip.outputs.zip }}" \
+            --title "Grimmory Shelf Sync $GITHUB_REF_NAME" \
+            --generate-notes

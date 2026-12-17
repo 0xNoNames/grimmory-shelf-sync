@@ -1,0 +1,9 @@
+{
+  "name": "grimmory-shelf-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CrossPoint SD-card plugin that syncs a Grimmory shelf to the reader",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
